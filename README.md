@@ -4,6 +4,8 @@
 
 [![Deploy with Clawnify](https://app.clawnify.com/deploy-button.svg)](https://app.clawnify.com/deploy?repo=clawnify/OpenSalon)
 
+Part of the [Clawnify v1 library](https://www.clawnify.com/v1/salon-booking?utm_source=github&utm_medium=readme&utm_campaign=OpenSalon): working internal apps you add to your workspace and adapt to your business.
+
 An appointment booking and business management app for salons, spas, barbershops, tattoo studios, and any appointment-based business. Zero cloud dependencies — runs locally with SQLite.
 
 The app is open source. Deploy it to Clawnify to use it from ChatGPT, Claude, or other MCP-compatible AI chats through the Clawnify connector.
