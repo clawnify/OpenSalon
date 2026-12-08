@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
+/* Tokens follow the platform app DESIGN.md. Every chromatic value is
+   oklch(L, C, H) with L and C fixed per role (tint / text / solid) and only
+   the hue changing per meaning. The components use the shadcn names
+   (--muted is a background, --muted-foreground its text), so the design
+   system's roles are mapped onto them: surface-sunken is --muted /
+   --secondary, and shadcn's --accent stays the hover tone. The app's own
+   hue, indigo, is --accent-brand: the sidebar mark and a selected choice,
+   never the primary button, which is ink. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -10,79 +16,299 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-brand: var(--accent-brand);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-info-solid: var(--info-solid);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-success-solid: var(--success-solid);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-solid: var(--warning-solid);
   --color-border: var(--border);
+  --color-rule: var(--rule);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-ring-halo: var(--ring-halo);
+
+  /* Inputs and buttons 8px, tiles and cards 12px, modals 16px. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* The three edge recipes, plus the ink button's own. */
+  --shadow-edge: var(--edge-rest);
+  --shadow-raised: var(--edge-raised);
+  --shadow-float: var(--edge-float);
+  --shadow-solid: var(--edge-solid);
 }
 
+/* ── Light: white surfaces, ink action, indigo accent ──────────────── */
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.22 0.002 85);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.22 0.002 85);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.45 0.18 277);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.965 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.965 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.45 0.18 277);
-  --radius: 0.625rem;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.45 0.18 277);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.965 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.45 0.18 277);
+  --popover-foreground: oklch(0.22 0.002 85);
+  --primary: oklch(0.22 0.002 85); /* the one ink action per screen */
+  --primary-hover: oklch(0.3 0.003 85);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.975 0.002 85); /* surface-sunken */
+  --secondary-foreground: oklch(0.22 0.002 85);
+  --muted: oklch(0.975 0.002 85);
+  --muted-foreground: oklch(0.5 0.005 85);
+  --faint: oklch(0.68 0.007 85);
+  --accent: oklch(0.975 0.002 85); /* shadcn's hover tone */
+  --accent-foreground: oklch(0.22 0.002 85);
+  --accent-brand: oklch(0.6 0.187 277); /* the salon's indigo: sidebar mark, selected choice */
+  --accent-tint: oklch(0.955 0.013 277);
+  --accent-text: oklch(0.44 0.191 277);
+  --on-accent: oklch(1 0 0); /* the white glyph on a solid fill, in both modes */
+  --destructive: oklch(0.44 0.125 25);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-tint: oklch(0.955 0.013 25);
+  --destructive-solid: oklch(0.6 0.207 25);
+  --info: oklch(0.44 0.211 265);
+  --info-tint: oklch(0.955 0.013 265);
+  --info-solid: oklch(0.6 0.184 265);
+  --success: oklch(0.44 0.081 152);
+  --success-tint: oklch(0.955 0.044 152);
+  --success-solid: oklch(0.6 0.134 152);
+  --warning: oklch(0.44 0.064 78);
+  --warning-tint: oklch(0.955 0.023 78);
+  --warning-solid: oklch(0.6 0.106 78);
+  --border: oklch(0.915 0.007 85);
+  --rule: oklch(0.958 0 0); /* the cell rules of a table, a step lighter than border */
+  --input: oklch(1 0 0);
+  --ring: oklch(0.22 0.002 85); /* focus is ink, never the accent */
+  --ring-halo: oklch(0.94 0.006 85);
+  --edge-rest: inset 0 0 0 1px oklch(0.915 0.007 85);
+  --edge-raised: 0 0 2px rgba(28, 40, 64, 0.18), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --edge-float: 0 0 0 1px rgba(28, 40, 64, 0.04), 0 4px 8px -4px rgba(28, 40, 64, 0.12), 0 4px 12px -2px rgba(24, 41, 75, 0.16);
+  --edge-solid: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(20, 20, 20, 0.12);
+}
+
+/* ── Dark: same hues, re-tuned; the drops vanish and the ring carries every
+   level. A plain :root inside the media query, never a nested @theme. ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.17 0.002 85);
+    --foreground: oklch(0.95 0.002 85);
+    --card: oklch(0.2 0.002 85);
+    --card-foreground: oklch(0.95 0.002 85);
+    --popover: oklch(0.2 0.002 85);
+    --popover-foreground: oklch(0.95 0.002 85);
+    --primary: oklch(0.95 0.002 85);
+    --primary-hover: oklch(0.88 0.003 85);
+    --primary-foreground: oklch(0.17 0.002 85);
+    --secondary: oklch(0.25 0.003 85);
+    --secondary-foreground: oklch(0.95 0.002 85);
+    --muted: oklch(0.25 0.003 85);
+    --muted-foreground: oklch(0.8 0.007 85);
+    --faint: oklch(0.6 0.006 85);
+    --accent: oklch(0.25 0.003 85);
+    --accent-foreground: oklch(0.95 0.002 85);
+    --accent-brand: oklch(0.62 0.166 277);
+    --accent-tint: oklch(0.27 0.075 277);
+    --accent-text: oklch(0.82 0.05 277);
+    --destructive: oklch(0.82 0.055 25);
+    --destructive-foreground: oklch(1 0 0);
+    --destructive-tint: oklch(0.27 0.049 25);
+    --destructive-solid: oklch(0.62 0.201 25);
+    --info: oklch(0.82 0.049 265);
+    --info-tint: oklch(0.27 0.083 265);
+    --info-solid: oklch(0.62 0.163 265);
+    --success: oklch(0.82 0.119 152);
+    --success-tint: oklch(0.27 0.032 152);
+    --success-solid: oklch(0.62 0.13 152);
+    --warning: oklch(0.82 0.093 78);
+    --warning-tint: oklch(0.27 0.025 78);
+    --warning-solid: oklch(0.62 0.103 78);
+    --border: oklch(0.3 0.003 85);
+    --rule: oklch(0.25 0.003 85);
+    --input: oklch(0.2 0.002 85);
+    --ring: oklch(0.95 0.002 85);
+    --ring-halo: oklch(0.3 0.003 85);
+    --edge-rest: inset 0 0 0 1px oklch(0.3 0.003 85);
+    --edge-raised: inset 0 0 0 1px oklch(0.3 0.003 85);
+    --edge-float: inset 0 0 0 1px oklch(0.3 0.003 85);
+    --edge-solid: none;
+  }
 }
 
 @layer base {
+  html, body, #app {
+    height: 100dvh;
+  }
   * {
     @apply border-border;
+    /* Quiet scrollbars everywhere: scrollbar-width does not inherit. */
+    scrollbar-color: var(--border) transparent;
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
+  /* iOS zooms into any field under 16px. */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 1rem !important;
+    }
+  }
+}
+
+@layer components {
+  /* Numbers are instrumentation: tabular figures so digits and totals stack. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "cv01";
+  }
+  /* Card title (heading-2): sentence case, never small caps. */
+  .card-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  /* A staff or service colour is the salon's data: it only ever shows at tint
+     strength behind text, or as a solid mark (a dot, a bar) at our solid
+     role. Set --brand to the stored colour. */
+  .brand-soft { background: oklch(from var(--brand) 0.965 0.02 h); }
+  .brand-mark { background: oklch(from var(--brand) 0.6 0.14 h); }
+  /* A select that sets a field's value takes the input's shape; one that
+     changes what the page shows (a filter) is the raised button shape. */
+  .select-field {
+    @apply h-8 w-full min-w-0 rounded-sm bg-input px-3 text-sm text-foreground shadow-edge transition-shadow focus-visible:outline-none;
+  }
+  .select-view {
+    @apply h-7 rounded-sm bg-card pl-2.5 pr-2 text-sm font-medium text-foreground shadow-raised transition-colors hover:bg-secondary focus-visible:outline-none;
+  }
+  .select-field:focus-visible,
+  .select-view:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px var(--ring-halo);
+  }
+  /* Loading is the shape of the answer, with a slow sheen. */
+  .skeleton {
+    background: linear-gradient(90deg, var(--muted) 0%, var(--border) 50%, var(--muted) 100%);
+    background-size: 200% 100%;
+    animation: skeleton-sheen 1.6s ease-in-out infinite;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .brand-soft { background: oklch(from var(--brand) 0.27 0.05 h); }
+  .brand-mark { background: oklch(from var(--brand) 0.62 0.13 h); }
+}
+
+@keyframes skeleton-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Agent mode: larger interactive targets. */
+[data-agent] button,
+[data-agent] [role="button"],
+[data-agent] input,
+[data-agent] select {
+  min-height: 2.75rem;
+}
+
+/* ── The standalone sidebar (SDK <AppNav>) brought to the shell spec ──────
+   The SDK injects its own <style> inside <aside class="cn-nav">: a white rail,
+   rows inset 10px, an active row tinted with --primary (ink here) and counts
+   in --muted, which in this app is a background. These rules sit at
+   `aside.cn-nav …` so they beat that later same-specificity style. That
+   specificity also reaches the horizontal strip the SDK draws on a phone, so
+   the rail's GEOMETRY lives in the min-width block below; only paint and type
+   are global. */
+aside.cn-nav {
+  background: var(--muted);
+  color: var(--foreground);
+}
+/* The SDK's brand row is already 40px, the page toolbar's height, so the
+   rule runs across; 16px in lines its glyph up with the row icons. */
+aside.cn-nav .cn-nav-brand { padding: 0 1rem; }
+aside.cn-nav a.cn-nav-brand:hover { background: rgba(0, 0, 0, 0.03); }
+aside.cn-nav .cn-nav-brand > svg { color: var(--accent-brand); }
+aside.cn-nav .cn-nav-eyebrow {
+  margin: 0 0 0.125rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+aside.cn-nav .cn-nav-item {
+  height: 1.75rem;
+  padding: 0 1rem 0 0.5rem;
+  gap: 0.375rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+aside.cn-nav .cn-nav-item:hover { background: rgba(0, 0, 0, 0.03); }
+aside.cn-nav .cn-nav-item[data-active] {
+  background: rgba(0, 0, 0, 0.04); /* neutral, not the accent */
+  color: var(--foreground);
+  font-weight: 500;
+}
+aside.cn-nav .cn-nav-item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+aside.cn-nav .cn-nav-count { font-size: 0.75rem; color: var(--muted-foreground); }
+aside.cn-nav .cn-nav-item[data-active] .cn-nav-count { color: var(--muted-foreground); }
+
+@media (prefers-color-scheme: dark) {
+  aside.cn-nav a.cn-nav-brand:hover,
+  aside.cn-nav .cn-nav-item:hover { background: rgba(255, 255, 255, 0.04); }
+  aside.cn-nav .cn-nav-item[data-active] { background: rgba(255, 255, 255, 0.06); }
+}
+
+/* On a phone the SDK hides the brand row, and with it the only way back to
+   the dashboard (the item marked `home`). Keep it as the strip's first stop. */
+@media (max-width: 767px) {
+  aside.cn-nav .cn-nav-brand {
+    display: flex;
+    flex-shrink: 0;
+    height: 1.75rem;
+    margin: 0.5rem 0 0.5rem 0.75rem;
+    padding: 0 0.625rem;
+    border-bottom: 0;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  aside.cn-nav .cn-nav-brand[data-active] { background: rgba(0, 0, 0, 0.04); }
+  aside.cn-nav .cn-nav-groups { padding-left: 0.25rem; scrollbar-width: none; }
+}
+@media (max-width: 767px) and (prefers-color-scheme: dark) {
+  aside.cn-nav .cn-nav-brand[data-active] { background: rgba(255, 255, 255, 0.06); }
+}
+
+@media (min-width: 768px) {
+  aside.cn-nav { width: 16.25rem; }
+  aside.cn-nav .cn-nav-groups { padding: 0.625rem 0.5rem 0.5rem; }
+  aside.cn-nav .cn-nav-group + .cn-nav-group { margin-top: 0.75rem; }
+  aside.cn-nav .cn-nav-item { margin: 0 0 1px; }
+  aside.cn-nav .cn-nav-footer { padding: 0.5rem 1rem 0.75rem; }
 }

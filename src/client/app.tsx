@@ -14,6 +14,7 @@ import { StaffList } from "./components/staff-list";
 import { ServiceList } from "./components/service-list";
 import { ProductList } from "./components/product-list";
 import { ErrorBanner } from "./components/error-banner";
+import { PageSkeleton } from "./components/page-header";
 
 export function App() {
   const isAgent = useMemo(() => {
@@ -59,7 +60,7 @@ export function App() {
         <Sidebar currentView={view} />
         <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-background">
           {appState.loading ? (
-            <div className="flex h-full items-center justify-center text-muted-foreground">Loading...</div>
+            <PageSkeleton />
           ) : (
             renderMain()
           )}

@@ -33,7 +33,7 @@ export function CreateStaff({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Staff Member</DialogTitle>
+          <DialogTitle>Add staff member</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -41,7 +41,7 @@ export function CreateStaff({ onClose }: { onClose: () => void }) {
             <Input value={name} onChange={(e) => setName((e.target as HTMLInputElement).value)} placeholder="Full name" />
           </div>
           <div className="space-y-1.5">
-            <Label>Title / Role</Label>
+            <Label>Title or role</Label>
             <Input value={title} onChange={(e) => setTitle((e.target as HTMLInputElement).value)} placeholder="e.g. Senior Stylist" />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -55,12 +55,15 @@ export function CreateStaff({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Color</Label>
+            <Label>Colour</Label>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button
                   key={c}
-                  className={`h-8 w-8 rounded-full transition-transform ${color === c ? "scale-110 ring-2 ring-ring ring-offset-2" : "hover:scale-105"}`}
+                  type="button"
+                  aria-label={`Colour ${c}`}
+                  aria-pressed={color === c}
+                  className={`size-7 rounded-full ring-offset-2 ring-offset-background transition-shadow ${color === c ? "ring-2 ring-ring" : "hover:ring-2 hover:ring-border"}`}
                   style={{ backgroundColor: c }}
                   onClick={() => setColor(c)}
                 />
@@ -69,8 +72,8 @@ export function CreateStaff({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button disabled={saving} onClick={handleSubmit}>{saving ? "Saving..." : "Add Staff"}</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button disabled={saving} onClick={handleSubmit}>{saving ? "Saving..." : "Add staff"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

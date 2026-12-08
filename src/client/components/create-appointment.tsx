@@ -72,22 +72,22 @@ export function CreateAppointment({ onClose, defaultDate, defaultClientId, defau
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>New Booking</DialogTitle>
+          <DialogTitle>New booking</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label>Client *</Label>
-              <select className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={clientId} onChange={(e) => setClientId((e.target as HTMLSelectElement).value)}>
+              <Label htmlFor="booking-client">Client *</Label>
+              <select id="booking-client" className="select-field" value={clientId} onChange={(e) => setClientId((e.target as HTMLSelectElement).value)}>
                 <option value="">Select client...</option>
                 {clientLookup.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Staff</Label>
-              <select className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" value={staffId} onChange={(e) => { setStaffId((e.target as HTMLSelectElement).value); setConflicts(null); }}>
+              <Label htmlFor="booking-staff">Staff</Label>
+              <select id="booking-staff" className="select-field" value={staffId} onChange={(e) => { setStaffId((e.target as HTMLSelectElement).value); setConflicts(null); }}>
                 <option value="">Unassigned</option>
                 {staffLookup.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
@@ -99,7 +99,7 @@ export function CreateAppointment({ onClose, defaultDate, defaultClientId, defau
               <Input type="date" value={date} onChange={(e) => { setDate((e.target as HTMLInputElement).value); setConflicts(null); }} />
             </div>
             <div className="space-y-1.5">
-              <Label>Start Time</Label>
+              <Label>Start time</Label>
               <Input type="time" value={startTime} onChange={(e) => { setStartTime((e.target as HTMLInputElement).value); setConflicts(null); }} />
             </div>
           </div>
@@ -110,22 +110,24 @@ export function CreateAppointment({ onClose, defaultDate, defaultClientId, defau
               {services.filter((s) => s.active).map((svc) => (
                 <button
                   key={svc.id}
+                  type="button"
+                  aria-pressed={selectedServices.includes(svc.id)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[0.8125rem] font-medium transition-colors",
                     selectedServices.includes(svc.id)
-                      ? "border-primary bg-primary/5 text-primary"
-                      : "border-border bg-background text-muted-foreground hover:border-primary/50"
+                      ? "bg-accent-tint text-accent-text shadow-[inset_0_0_0_1px_var(--accent-brand)]"
+                      : "bg-card text-foreground shadow-raised hover:bg-secondary"
                   )}
                   onClick={() => toggleService(svc.id)}
                 >
-                  <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: svc.color }} />
+                  <span className="brand-mark inline-block size-2 rounded-full" style={{ "--brand": svc.color }} />
                   {svc.name}
-                  <span className="text-[10px] opacity-70">{svc.duration}m &middot; ${svc.price}</span>
+                  <span className="tabular text-xs font-normal opacity-80">{svc.duration}m &middot; ${svc.price}</span>
                 </button>
               ))}
             </div>
             {selectedServices.length > 0 && (
-              <p className="text-xs font-medium text-primary">
+              <p className="tabular text-[0.8125rem] font-medium">
                 Total: {totalDuration} min &middot; ${totalPrice.toFixed(2)}
               </p>
             )}
@@ -133,12 +135,12 @@ export function CreateAppointment({ onClose, defaultDate, defaultClientId, defau
 
           <div className="space-y-1.5">
             <Label>Notes</Label>
-            <Textarea rows={3} placeholder="Special requests, preferences..." value={notes} onChange={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
+            <Textarea rows={3} placeholder="Special requests, preferences…" value={notes} onChange={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
           </div>
         </div>
         {conflicts && (
-          <div className="flex gap-2.5 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-            <TriangleAlert className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" aria-hidden="true" />
+          <div role="alert" className="flex gap-2.5 rounded-sm bg-warning-tint p-3 text-sm">
+            <TriangleAlert className="mt-0.5 size-4 flex-shrink-0 text-warning" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-medium">
                 {staffLookup.find((s) => String(s.id) === staffId)?.name ?? "That staff member"} is not free then.
@@ -153,14 +155,14 @@ export function CreateAppointment({ onClose, defaultDate, defaultClientId, defau
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           {conflicts && (
             <Button variant="outline" disabled={saving} onClick={() => handleSubmit(true)}>
               Book anyway
             </Button>
           )}
           <Button disabled={saving} onClick={() => handleSubmit()}>
-            {saving ? "Booking..." : "Create Booking"}
+            {saving ? "Booking…" : "Create booking"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
-import { ArrowLeft, Trash2, Save, Mail, Phone, Plus } from "lucide-preact";
+import { Trash2, Save, Mail, Phone, Plus } from "lucide-preact";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "./status-badge";
 import { CreateAppointment } from "./create-appointment";
+import { PageHeader } from "./page-header";
 
 export function ClientDetail() {
   const { selectedClient: client, selectedClientAppointments: appointments, navigate, updateClient, deleteClient } = useApp();
@@ -27,21 +28,15 @@ export function ClientDetail() {
   };
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/clients")}>
-          <ArrowLeft className="mr-1 h-4 w-4" /> Back
+    <div>
+      <PageHeader title={client.name} back={{ label: "Clients", onClick: () => navigate("/clients") }}>
+        <Button size="sm" onClick={() => setShowCreate(true)}>
+          <Plus className="size-4" /> Book appointment
         </Button>
-        <h1 className="min-w-0 flex-1 text-2xl font-bold">{client.name}</h1>
-        <div className="flex w-full gap-2 sm:w-auto">
-          <Button size="sm" className="flex-1 sm:flex-none" onClick={() => setShowCreate(true)}>
-            <Plus className="mr-1 h-3.5 w-3.5" /> Book appointment
-          </Button>
-          <Button variant="destructive" size="sm" className="flex-1 sm:flex-none" onClick={() => deleteClient(client.id)}>
-            <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete
-          </Button>
-        </div>
-      </div>
+        <Button variant="destructive" size="sm" onClick={() => deleteClient(client.id)}>
+          <Trash2 className="size-4" /> Delete
+        </Button>
+      </PageHeader>
 
       {showCreate && (
         <CreateAppointment
@@ -50,14 +45,14 @@ export function ClientDetail() {
         />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-4 p-4 sm:p-6 lg:grid-cols-3 lg:gap-6">
         <Card className="lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle>Details</CardTitle>
             {!editing ? (
               <Button variant="outline" size="sm" onClick={() => setEditing(true)}>Edit</Button>
             ) : (
-              <Button size="sm" onClick={handleSave}><Save className="mr-1 h-3.5 w-3.5" /> Save</Button>
+              <Button variant="outline" size="sm" onClick={handleSave}><Save className="size-4" /> Save</Button>
             )}
           </CardHeader>
           <CardContent className="space-y-3">
@@ -72,13 +67,13 @@ export function ClientDetail() {
               <>
                 {client.email && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Mail className="h-3.5 w-3.5 text-muted-foreground" />
+                    <Mail className="size-3.5 text-muted-foreground" />
                     {client.email}
                   </div>
                 )}
                 {client.phone && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                    <Phone className="size-3.5 text-muted-foreground" />
                     {client.phone}
                   </div>
                 )}
@@ -90,33 +85,36 @@ export function ClientDetail() {
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Appointment History</CardTitle>
+          <CardHeader className="px-4 pb-3">
+            <CardTitle className="flex items-baseline gap-2">
+              Appointment history
+              <span className="tabular text-[0.8125rem] font-normal text-muted-foreground">{appointments.length}</span>
+            </CardTitle>
           </CardHeader>
-          <CardContent className="p-0">
-            <div className="divide-y lg:hidden">
-              {appointments.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No appointments yet</p>}
+          <CardContent className="p-0 pb-2">
+            <div className="divide-y divide-rule lg:hidden">
+              {appointments.length === 0 && <p className="px-4 pb-4 text-sm text-muted-foreground">No visits yet. Book their first appointment from the toolbar.</p>}
               {appointments.map((apt) => (
                 <button
                   key={apt.id}
                   type="button"
-                  className="w-full p-4 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="w-full px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   onClick={() => navigate(`/appointments/${apt.id}`)}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">{apt.scheduled_date} at {apt.start_time}</p>
+                      <p className="tabular text-xs text-muted-foreground">{apt.scheduled_date} at {apt.start_time}</p>
                       <p className="font-medium">{apt.service_names || "—"}</p>
                       {apt.latest_note && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{apt.latest_note}</p>}
                     </div>
                     <StatusBadge status={apt.status} />
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-sm">
+                  <div className="mt-2 flex items-center justify-between text-sm">
                     <span className="flex items-center gap-1.5">
-                      {apt.staff_name && <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: apt.staff_color || "#7c3aed" }} />}
+                      {apt.staff_name && <span className="brand-mark inline-block size-2 rounded-full" style={{ "--brand": apt.staff_color || "var(--accent-brand)" }} />}
                       <span>{apt.staff_name || "—"}</span>
                     </span>
-                    <span className="font-medium">${apt.total_price.toFixed(2)}</span>
+                    <span className="tabular font-medium">${apt.total_price.toFixed(2)}</span>
                   </div>
                 </button>
               ))}
@@ -127,29 +125,29 @@ export function ClientDetail() {
                 <TableRow>
                   <TableHead>Visit</TableHead>
                   <TableHead>Staff</TableHead>
-                  <TableHead className="w-24">Status</TableHead>
-                  <TableHead className="w-20 text-right">Price</TableHead>
+                  <TableHead className="w-28">Status</TableHead>
+                  <TableHead className="w-24 text-right">Price</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {appointments.length === 0 && (
-                  <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">No appointments yet</TableCell></TableRow>
+                  <TableRow className="hover:bg-transparent"><TableCell colSpan={4} className="py-6 text-muted-foreground">No visits yet. Book their first appointment from the toolbar.</TableCell></TableRow>
                 )}
                 {appointments.map((apt) => (
-                  <TableRow key={apt.id} className="cursor-pointer" onClick={() => navigate(`/appointments/${apt.id}`)}>
+                  <TableRow key={apt.id} className="cursor-pointer last:border-b-0" onClick={() => navigate(`/appointments/${apt.id}`)}>
                     <TableCell className="min-w-52">
-                      <p className="text-xs text-muted-foreground">{apt.scheduled_date} at {apt.start_time}</p>
+                      <p className="tabular text-xs text-muted-foreground">{apt.scheduled_date} at {apt.start_time}</p>
                       <p className="font-medium">{apt.service_names || "—"}</p>
                       {apt.latest_note && <p className="mt-1 line-clamp-2 max-w-md text-xs text-muted-foreground">{apt.latest_note}</p>}
                     </TableCell>
                     <TableCell>
                       <span className="flex items-center gap-1.5">
-                        {apt.staff_name && <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: apt.staff_color || "#7c3aed" }} />}
-                        <span className="text-sm">{apt.staff_name || "—"}</span>
+                        {apt.staff_name && <span className="brand-mark inline-block size-2 rounded-full" style={{ "--brand": apt.staff_color || "var(--accent-brand)" }} />}
+                        <span>{apt.staff_name || "—"}</span>
                       </span>
                     </TableCell>
                     <TableCell><StatusBadge status={apt.status} /></TableCell>
-                    <TableCell className="text-right">${apt.total_price.toFixed(2)}</TableCell>
+                    <TableCell className="tabular text-right">${apt.total_price.toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

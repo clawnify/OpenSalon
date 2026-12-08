@@ -41,7 +41,7 @@ export function RescheduleAppointment({ appointment, onClose }: { appointment: A
 
   return (
     <Dialog open onOpenChange={close}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto" onCloseAutoFocus={(event: Event) => {
+      <DialogContent className="max-w-lg" onCloseAutoFocus={(event: Event) => {
         event.preventDefault();
         opener?.focus();
       }}>
@@ -75,7 +75,7 @@ export function RescheduleAppointment({ appointment, onClose }: { appointment: A
           </fieldset>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {conflicts && (
-            <div role="alert" className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+            <div role="alert" className="space-y-1 rounded-sm bg-warning-tint p-3 text-sm">
               <p className="font-medium">{appointment.staff_name || "That staff member"} is not free then.</p>
               <ul className="text-muted-foreground">
                 {conflicts.map((conflict, index) => <li key={index}>{describeConflict(conflict)}</li>)}
@@ -84,11 +84,11 @@ export function RescheduleAppointment({ appointment, onClose }: { appointment: A
             </div>
           )}
           <DialogFooter className="gap-2 sm:space-x-0">
-            <Button type="button" variant="outline" disabled={saving} onClick={close}>Cancel</Button>
+            <Button type="button" variant="ghost" disabled={saving} onClick={close}>Cancel</Button>
             {conflicts && <Button type="button" variant="outline" disabled={saving} onClick={(event: MouseEvent) => {
               if ((event.currentTarget as HTMLButtonElement).form?.reportValidity()) submit(true);
             }}>Move anyway</Button>}
-            <Button type="submit" disabled={saving || unchanged}>{saving ? "Saving..." : "Save changes"}</Button>
+            <Button type="submit" disabled={saving || unchanged}>{saving ? "Saving…" : "Save changes"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
