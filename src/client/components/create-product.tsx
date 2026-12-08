@@ -50,7 +50,7 @@ export function CreateProduct({ onClose, product }: { onClose: () => void; produ
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Product" : "Add Product"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Edit product" : "Add product"}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -73,7 +73,7 @@ export function CreateProduct({ onClose, product }: { onClose: () => void; produ
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="product-price">Sell Price ($)</Label>
+              <Label htmlFor="product-price">Sell price ($)</Label>
               <Input id="product-price" type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice((e.target as HTMLInputElement).value)} />
             </div>
             <div className="space-y-1.5">
@@ -87,14 +87,14 @@ export function CreateProduct({ onClose, product }: { onClose: () => void; produ
               <Input id="product-stock" type="number" min="0" step="1" value={stock} onChange={(e) => setStock((e.target as HTMLInputElement).value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="product-low-stock-alert">Low Stock Alert</Label>
+              <Label htmlFor="product-low-stock-alert">Low stock alert</Label>
               <Input id="product-low-stock-alert" type="number" min="0" step="1" value={lowStockAlert} onChange={(e) => setLowStockAlert((e.target as HTMLInputElement).value)} />
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button disabled={saving} onClick={handleSubmit}>{saving ? "Saving..." : isEditing ? "Save Changes" : "Add Product"}</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button disabled={saving} onClick={handleSubmit}>{saving ? "Saving..." : isEditing ? "Save changes" : "Add product"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { useApp } from "../context";
-import { ArrowLeft, Trash2, Send, Clock, User, DollarSign } from "lucide-preact";
+import { Trash2, Send, Clock, User, DollarSign } from "lucide-preact";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "./status-badge";
 import { RescheduleAppointment } from "./reschedule-appointment";
+import { PageHeader } from "./page-header";
 import { conflictsFrom, conflictSentence } from "@/lib/conflicts";
 
 export function AppointmentDetail() {
@@ -42,34 +43,33 @@ export function AppointmentDetail() {
   };
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/appointments")}>
-          <ArrowLeft className="mr-1 h-4 w-4" /> Back
-        </Button>
-        <h1 className="flex-1 text-2xl font-bold">{apt.identifier}</h1>
-        <StatusBadge status={apt.status} />
+    <div>
+      <PageHeader
+        title={apt.identifier}
+        count={<StatusBadge status={apt.status} />}
+        back={{ label: "Appointments", onClick: () => navigate("/appointments") }}
+      >
         <Button variant="destructive" size="sm" onClick={() => deleteAppointment(apt.id)}>
-          <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete
+          <Trash2 className="size-4" /> Delete
         </Button>
-      </div>
+      </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-3 lg:gap-6">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Booking Details</CardTitle>
+              <CardTitle>Booking details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3 w-3" /> Date & Time</Label>
-                  <p className="text-sm font-medium">{apt.scheduled_date} at {apt.start_time} - {apt.end_time}</p>
+                  <Label className="flex items-center gap-1.5 text-muted-foreground"><Clock className="size-3.5" /> Date and time</Label>
+                  <p className="tabular text-sm font-medium">{apt.scheduled_date} at {apt.start_time} - {apt.end_time}</p>
                   <Button variant="outline" size="sm" className="px-2" onClick={() => setRescheduling(true)}>Reschedule</Button>
                 </div>
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1.5 text-xs text-muted-foreground"><User className="h-3 w-3" /> Client</Label>
-                  <button className="text-sm font-medium text-primary hover:underline" onClick={() => navigate(`/clients/${apt.client_id}`)}>
+                  <Label className="flex items-center gap-1.5 text-muted-foreground"><User className="size-3.5" /> Client</Label>
+                  <button className="block text-sm font-medium underline decoration-border underline-offset-2 hover:decoration-foreground" onClick={() => navigate(`/clients/${apt.client_id}`)}>
                     {apt.client_name}
                   </button>
                   {apt.client_phone && <p className="text-xs text-muted-foreground">{apt.client_phone}</p>}
@@ -78,31 +78,31 @@ export function AppointmentDetail() {
               <Separator />
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">Staff</Label>
-                  <select className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={apt.staff_id || ""} onChange={(e) => handleStaffChange((e.target as HTMLSelectElement).value)}>
+                  <Label htmlFor="apt-staff" className="text-muted-foreground">Staff</Label>
+                  <select id="apt-staff" className="select-field" value={apt.staff_id || ""} onChange={(e) => handleStaffChange((e.target as HTMLSelectElement).value)}>
                     <option value="">Unassigned</option>
                     {staffLookup.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">Status</Label>
-                  <select className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={apt.status} onChange={(e) => handleStatusChange((e.target as HTMLSelectElement).value)}>
+                  <Label htmlFor="apt-status" className="text-muted-foreground">Status</Label>
+                  <select id="apt-status" className="select-field" value={apt.status} onChange={(e) => handleStatusChange((e.target as HTMLSelectElement).value)}>
                     <option value="booked">Booked</option>
                     <option value="confirmed">Confirmed</option>
-                    <option value="in_progress">In Progress</option>
+                    <option value="in_progress">In progress</option>
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
-                    <option value="no_show">No Show</option>
+                    <option value="no_show">No-show</option>
                   </select>
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="flex items-center gap-1.5 text-xs text-muted-foreground"><DollarSign className="h-3 w-3" /> Total</Label>
-                <p className="text-lg font-bold">${apt.total_price.toFixed(2)}</p>
+                <Label className="flex items-center gap-1.5 text-muted-foreground"><DollarSign className="size-3.5" /> Total</Label>
+                <p className="tabular text-[1.0625rem] font-semibold">${apt.total_price.toFixed(2)}</p>
               </div>
               {apt.notes && (
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Notes</Label>
+                  <Label className="text-muted-foreground">Notes</Label>
                   <p className="text-sm">{apt.notes}</p>
                 </div>
               )}
@@ -110,10 +110,10 @@ export function AppointmentDetail() {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 lg:space-y-6">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Services</CardTitle>
+              <CardTitle>Services</CardTitle>
             </CardHeader>
             <CardContent>
               {(!apt.appointment_services || apt.appointment_services.length === 0) ? (
@@ -124,8 +124,8 @@ export function AppointmentDetail() {
                     <div key={svc.id} className="flex items-center justify-between text-sm">
                       <span>{svc.service_name || `Service #${svc.service_id}`}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">{svc.duration}min</span>
-                        <span className="font-medium">${svc.price.toFixed(2)}</span>
+                        <span className="tabular text-xs text-muted-foreground">{svc.duration} min</span>
+                        <span className="tabular font-medium">${svc.price.toFixed(2)}</span>
                       </div>
                     </div>
                   ))}
@@ -136,18 +136,19 @@ export function AppointmentDetail() {
 
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Activity</CardTitle>
+              <CardTitle>Activity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex gap-2">
                 <Input
-                  placeholder="Add a note..."
+                  aria-label="Add a note"
+                  placeholder="Add a note…"
                   value={noteText}
                   onChange={(e) => setNoteText((e.target as HTMLInputElement).value)}
                   onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
                 />
-                <Button variant="outline" size="icon" onClick={handleAddNote}>
-                  <Send className="h-4 w-4" />
+                <Button variant="outline" size="sm" className="shrink-0" onClick={handleAddNote}>
+                  <Send className="size-4" /> Add
                 </Button>
               </div>
               {(!apt.appointment_notes || apt.appointment_notes.length === 0) ? (
@@ -155,12 +156,12 @@ export function AppointmentDetail() {
               ) : (
                 <div className="space-y-2">
                   {apt.appointment_notes.map((note) => (
-                    <div key={note.id} className="rounded-md border bg-muted/30 p-2.5">
+                    <div key={note.id} className="rounded-sm bg-muted px-3 py-2">
                       <p className="text-sm">{note.content}</p>
                       <div className="mt-1 flex items-center justify-between">
-                        <span className="text-[10px] text-muted-foreground">{new Date(note.created_at).toLocaleString()}</span>
-                        <Button variant="ghost" size="icon" className="h-5 w-5 text-muted-foreground hover:text-destructive" onClick={() => deleteAppointmentNote(note.id)}>
-                          <Trash2 className="h-3 w-3" />
+                        <span className="tabular text-xs text-muted-foreground">{new Date(note.created_at).toLocaleString()}</span>
+                        <Button variant="ghost" size="icon" aria-label="Delete note" className="-mr-1.5 size-6 hover:text-destructive" onClick={() => deleteAppointmentNote(note.id)}>
+                          <Trash2 className="size-3.5" />
                         </Button>
                       </div>
                     </div>

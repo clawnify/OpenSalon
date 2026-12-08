@@ -2,10 +2,10 @@ import { useState } from "preact/hooks";
 import { useApp } from "../context";
 import { Plus, Trash2 } from "lucide-preact";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { CreateService } from "./create-service";
+import { EmptyState, PageHeader } from "./page-header";
 
 export function ServiceList() {
   const { services, deleteService, updateService } = useApp();
@@ -14,67 +14,71 @@ export function ServiceList() {
   const categories = [...new Set(services.map((s) => s.category).filter(Boolean))];
 
   return (
-    <div className="space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Services</h1>
+    <div>
+      <PageHeader title="Services" count={services.length}>
         <Button size="sm" onClick={() => setShowCreate(true)}>
-          <Plus className="mr-1 h-3.5 w-3.5" /> Add Service
+          <Plus className="size-4" /> Add service
         </Button>
-      </div>
+      </PageHeader>
 
       {showCreate && <CreateService onClose={() => setShowCreate(false)} />}
 
-      <Card>
-        <CardContent className="p-0">
+      {services.length === 0 ? (
+        <EmptyState title="No services yet" action={<Button size="sm" onClick={() => setShowCreate(true)}><Plus className="size-4" /> Add service</Button>}>
+          List what you offer with its length and price, so a booking knows how long it takes and what it costs.
+        </EmptyState>
+      ) : (
+        <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-8" />
                 <TableHead>Name</TableHead>
-                <TableHead className="w-28">Category</TableHead>
-                <TableHead className="w-24 text-center">Duration</TableHead>
-                <TableHead className="w-20 text-right">Price</TableHead>
-                <TableHead className="w-20">Status</TableHead>
-                <TableHead className="w-10" />
+                <TableHead className="w-32">Category</TableHead>
+                <TableHead className="w-24 text-right">Duration</TableHead>
+                <TableHead className="w-24 text-right">Price</TableHead>
+                <TableHead className="w-28">Status</TableHead>
+                <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {services.length === 0 && (
-                <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">No services yet</TableCell></TableRow>
-              )}
               {services.map((svc) => (
                 <TableRow key={svc.id}>
                   <TableCell>
-                    <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: svc.color }} />
+                    <div className="flex items-start gap-2.5">
+                      <span className="brand-mark mt-1.5 inline-block size-2 shrink-0 rounded-full" style={{ "--brand": svc.color }} />
+                      <div className="min-w-0">
+                        <div className="font-medium">{svc.name}</div>
+                        {svc.description && <div className="text-xs text-muted-foreground">{svc.description}</div>}
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell>
-                    <div className="font-medium">{svc.name}</div>
-                    {svc.description && <div className="text-xs text-muted-foreground">{svc.description}</div>}
+                    {svc.category && <Badge variant="secondary">{svc.category}</Badge>}
                   </TableCell>
-                  <TableCell>
-                    {svc.category && <Badge variant="outline" className="text-xs">{svc.category}</Badge>}
-                  </TableCell>
-                  <TableCell className="text-center">{svc.duration} min</TableCell>
-                  <TableCell className="text-right font-medium">${svc.price.toFixed(2)}</TableCell>
-                  <TableCell>
-                    <button
-                      className={`text-xs font-medium ${svc.active ? "text-emerald-600" : "text-muted-foreground"}`}
+                  <TableCell className="tabular text-right">{svc.duration} min</TableCell>
+                  <TableCell className="tabular text-right font-medium">${svc.price.toFixed(2)}</TableCell>
+                  <TableCell className="py-0">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={svc.active ? "px-2 text-success hover:text-success" : "px-2"}
+                      aria-label={svc.active ? `${svc.name} is active; deactivate` : `${svc.name} is inactive; activate`}
                       onClick={() => updateService(svc.id, { active: svc.active ? 0 : 1 })}
                     >
                       {svc.active ? "Active" : "Inactive"}
-                    </button>
+                    </Button>
                   </TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => deleteService(svc.id)}>
-                      <Trash2 className="h-3.5 w-3.5" />
+                  <TableCell className="py-0">
+                    <Button variant="ghost" size="icon" aria-label={`Delete ${svc.name}`} className="hover:text-destructive" onClick={() => deleteService(svc.id)}>
+                      <Trash2 className="size-3.5" />
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      )}
     </div>
   );
 }

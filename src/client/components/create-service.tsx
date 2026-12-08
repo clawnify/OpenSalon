@@ -35,7 +35,7 @@ export function CreateService({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Service</DialogTitle>
+          <DialogTitle>Add service</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -61,12 +61,15 @@ export function CreateService({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Color</Label>
+            <Label>Colour</Label>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button
                   key={c}
-                  className={`h-7 w-7 rounded-full transition-transform ${color === c ? "scale-110 ring-2 ring-ring ring-offset-2" : "hover:scale-105"}`}
+                  type="button"
+                  aria-label={`Colour ${c}`}
+                  aria-pressed={color === c}
+                  className={`size-7 rounded-full ring-offset-2 ring-offset-background transition-shadow ${color === c ? "ring-2 ring-ring" : "hover:ring-2 hover:ring-border"}`}
                   style={{ backgroundColor: c }}
                   onClick={() => setColor(c)}
                 />
@@ -75,8 +78,8 @@ export function CreateService({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button disabled={saving} onClick={handleSubmit}>{saving ? "Saving..." : "Add Service"}</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button disabled={saving} onClick={handleSubmit}>{saving ? "Saving..." : "Add service"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
