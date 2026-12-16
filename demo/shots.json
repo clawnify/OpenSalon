@@ -1,0 +1,88 @@
+{
+  "shots": [
+    {
+      "name": "calendar",
+      "caption": "Each stylist's day as a column, with every booking's time, client and services.",
+      "path": "/calendar"
+    },
+    {
+      "name": "new-booking",
+      "caption": "Book a client in: choose the stylist, day, time and services, and the length and total price add up.",
+      "path": "/calendar",
+      "steps": [
+        {
+          "click": {
+            "text": "New booking"
+          }
+        },
+        {
+          "click": {
+            "text": "Cut and finish",
+            "selector": "button[aria-pressed]"
+          }
+        },
+        {
+          "click": {
+            "text": "Blow dry",
+            "selector": "button[aria-pressed]"
+          }
+        }
+      ],
+      "clip": {
+        "selector": "[role=dialog]"
+      },
+      "clip_padding": 24
+    },
+    {
+      "name": "booking",
+      "caption": "Open a booking to reschedule it, change its stylist or status, and keep notes for the team.",
+      "path": "/appointments/2",
+      "page": {
+        "width": 1440,
+        "height": 560
+      }
+    },
+    {
+      "name": "booking-video",
+      "caption": "Open a booking from the calendar, add a note for the team, then look at how it is rescheduled.",
+      "alt": "A recording of the salon app: the cursor opens Casey Morgan's 3 PM booking from the calendar, types a note into its activity and adds it, then opens the Reschedule dialog and cancels it.",
+      "video": true,
+      "path": "/calendar",
+      "steps": [
+        {
+          "click": {
+            "text": "Casey Morgan"
+          },
+          "seconds": 1.6
+        },
+        {
+          "type": {
+            "into": {
+              "selector": "input[aria-label=\"Add a note\"]"
+            },
+            "text": "Client requested a strand test before the colour."
+          }
+        },
+        {
+          "click": {
+            "text": "Add",
+            "selector": "button"
+          },
+          "seconds": 1.6
+        },
+        {
+          "click": {
+            "text": "Reschedule"
+          },
+          "seconds": 2
+        },
+        {
+          "click": {
+            "text": "Cancel"
+          },
+          "seconds": 0.6
+        }
+      ]
+    }
+  ]
+}
