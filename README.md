@@ -65,14 +65,14 @@ pnpm install
 pnpm run dev
 ```
 
-Open `http://localhost:5174` in your browser. Data persists in `data.db`.
+Open `http://localhost:5173` in your browser. Data persists in `.wrangler/state/`.
 
 ### Agent Mode (for coding assistants)
 
 Append `?agent` to the URL:
 
 ```
-http://localhost:5174/?agent
+http://localhost:5173/?agent
 ```
 
 This activates an agent-friendly UI with:
@@ -86,20 +86,37 @@ Claude Code can interact with the salon through the REST API:
 
 ```bash
 # Create a client
-curl -X POST http://localhost:3004/api/clients \
+curl -X POST http://localhost:8787/api/clients \
   -H "Content-Type: application/json" \
   -d '{"name": "Jane Smith", "phone": "555-0100", "email": "jane@example.com"}'
 
 # Book an appointment with multiple services
-curl -X POST http://localhost:3004/api/appointments \
+curl -X POST http://localhost:8787/api/appointments \
   -H "Content-Type: application/json" \
   -d '{"client_id": 1, "staff_id": 1, "scheduled_date": "2025-01-15", "start_time": "10:00", "service_ids": [1, 2]}'
 
 # Block a time slot for lunch
-curl -X POST http://localhost:3004/api/blocked-slots \
+curl -X POST http://localhost:8787/api/blocked-slots \
   -H "Content-Type: application/json" \
   -d '{"staff_id": 1, "blocked_date": "2025-01-15", "start_time": "12:00", "end_time": "13:00", "reason": "Lunch"}'
 ```
+
+## Run it on your own server
+
+```bash
+pnpm install
+pnpm start
+```
+
+This builds the app and serves it at `http://127.0.0.1:8080`. Your data stays on that machine, in the `data/` folder. Use another port with `pnpm start --port 9000`.
+
+Before anyone else uses it:
+
+- **Put a sign-in in front of it.** The app has none, so whoever can reach it can read and change everything. It only answers on the machine itself: open it to your team through a reverse proxy that asks people to log in.
+- **Have the proxy remove incoming `X-Clawnify-*` headers.** On Clawnify they say who is making a request, and the app trusts them.
+- **Back up `data/`.** Stop the app, copy the folder, then update. `pnpm start` creates new tables, but it does not add new columns to the tables you already have.
+
+It runs as one process on one machine, on a runtime made for development. That suits one team, not a public website.
 
 ## Tech Stack
 
@@ -108,7 +125,7 @@ curl -X POST http://localhost:3004/api/blocked-slots \
 | **Frontend** | Preact, TypeScript, Vite |
 | **Styling** | Tailwind CSS v4, shadcn/ui |
 | **Backend** | Hono, Node.js |
-| **Database** | SQLite (better-sqlite3) |
+| **Database** | SQLite |
 | **Validation** | Zod, @hono/zod-openapi |
 | **Icons** | Lucide |
 
